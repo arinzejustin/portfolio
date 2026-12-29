@@ -1,131 +1,70 @@
-<script lang="ts">
-import { defineComponent } from "vue";
-import { Icon } from "@iconify/vue";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+<script setup lang="ts">
+import { ArrowUpRight, ArrowUp, Check, Copy } from '@lucide/vue'
+import { profiles } from '~/utils/portfolio'
 
-gsap.registerPlugin(ScrollTrigger);
-
-export default defineComponent({
-  setup() { },
-  components: {
-    Icon,
-  },
-  data() {
-    return {
-      message: "",
-      email: "",
-      name: "",
-      loading: false,
-      status: "",
-      textColor: 'text-green-400'
-    };
-  },
-  methods: {
-    async sendMessage() {
-      this.loading = true;
-      try {
-        const res = await $fetch<{ status: boolean, message: string }>("/api/mail", {
-          method: "POST",
-          body: { name: this.name, email: this.email, message: this.message },
-        });
-        if (res.status) {
-          this.status = "✅ Message sent!";
-          this.textColor = 'text-green-400'
-        } else {
-          this.status = "❌ " + res.message;
-          this.textColor = 'text-red-400'
-        }
-      } catch (e) {
-        this.status = "❌ Failed to send message.";
-        this.textColor = 'text-red-400'
-      } finally {
-        this.loading = false;
-
-        const timeout = setTimeout(() => {
-          this.status = "";
-          clearTimeout(timeout);
-        }, 4000);
-      }
-    },
-  },
-
-  mounted() {
-    // Animate each child div of the container
-    gsap.utils
-      .toArray<HTMLElement>("#hireme > div")
-      .forEach((el: HTMLElement, i: number) => {
-        gsap.from(el, {
-          yPercent: 30, // smoother & doesn’t cause scrollbar
-          autoAlpha: 0,
-          duration: 1,
-          delay: i * 0.2,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 93%",
-          },
-        });
-      });
-
-    // Animate the footer section too
-    gsap.from("#hireme > footer", {
-      opacity: 0,
-      y: 40,
-      duration: 1,
-      ease: "power2.out",
-      scrollTrigger: {
-        trigger: "#hireme > footer",
-        start: "top 85%",
-      },
-    });
-  },
-});
+const address = 'codewitharinzejustin@gmail.com'
+const message = ref('sms:07073184665')
+const status = ref('')
+let timer: ReturnType<typeof setTimeout>
+async function copy() {
+  try {
+    await navigator.clipboard.writeText(address)
+    status.value = 'Copied'
+  } catch {
+    status.value = 'Select the address to copy it'
+  }
+  clearTimeout(timer)
+  timer = setTimeout(() => { status.value = '' }, 2800)
+}
+onMounted(() => {
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
+    message.value = 'imessage:arinzejustinng@gmail.com'
+})
+onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
-
 <template>
-  <!-- Contact Section -->
-  <section id="hireme" class="relative z-10 py-24 pb-10 px-4 md:px-8 text-center reveal-section">
-    <div class="max-w-3xl mx-auto glass p-8 md:p-16 rounded-[3rem] border border-white/10 relative overflow-hidden">
-
-      <!-- Background Glow -->
-      <div class="absolute -top-24 -right-24 w-64 h-64 bg-accent-gold/10 blur-[80px] rounded-full"></div>
-      <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-teal-500/10 blur-[80px] rounded-full"></div>
-
-      <h2 class="font-display text-4xl md:text-6xl font-bold mb-6 relative z-10">Let's work <span
-          class="text-accent-gold font-serif italic">together</span></h2>
-      <p class="text-on-muted text-lg max-w-xl mx-auto mb-10 relative z-10">
-        Have a project in mind? Looking for a developer who cares about the details? Let's build something
-        extraordinary.
-      </p>
-
-      <div class="flex flex-col md:flex-row items-center justify-center gap-6 relative z-10">
-        <a href="mailto:codewitharinzejustin@gmail.com"
-          class="px-8 py-4 bg-on-light dark:bg-white text-surface-light dark:text-surface-dark font-bold rounded-full hover:scale-105 transition-transform duration-300 flex items-center gap-3">
-          <Icon icon="ph:envelope-simple" class="w-5 h-5" />
-          <span>codewitharinzejustin@gmail.com</span>
-        </a>
-        <div class="flex gap-4">
-          <a href="https://x.com/justin_axo" target="_blank"
-            class="p-4 bg-surface-dark/50 hover:bg-surface-dark border border-white/10 rounded-full transition-colors group">
-            <Icon icon="pajamas:twitter" class="w-5 h-5 text-on-muted group-hover:text-white" />
-          </a>
-          <a href="https://www.linkedin.com/in/justin-arinze-627137382" target="_blank"
-            class="p-4 bg-surface-dark/50 hover:bg-surface-dark border border-white/10 rounded-full transition-colors group">
-            <Icon icon="skill-icons:linkedin" class="w-5 h-5 grayscale group-hover:grayscale-0" />
-          </a>
-          <a href="https://github.com/arinzejustin" target="_blank"
-            class="p-4 bg-surface-dark/50 hover:bg-surface-dark border border-white/10 rounded-full transition-colors group">
-            <Icon icon="iconoir:github" class="w-5 h-5 text-on-muted group-hover:text-white" />
-          </a>
+  <footer id="hireme" class="wrap">
+    <div class="contact">
+      <div>
+        <h2><a :href="'mailto:' + address" class="display">Let’s talk<span class="period">.</span><ArrowUpRight aria-hidden="true"/></a></h2>
+        <div class="email">
+          <a :href="'mailto:' + address">{{ address }}</a>
+          <button class="icon-button" aria-label="Copy email address" @click="copy"><Check v-if="status === 'Copied'" :size="17"/><Copy v-else :size="17"/></button>
+          <span role="status">{{ status }}</span>
+        </div>
+        <div class="networks">
+          <a v-for="social in profiles" :key="social.title" :href="social.href" target="_blank" rel="noopener noreferrer">{{ social.title }}</a>
+          <a :href="message">Message</a>
+          <a href="https://wa.me/2347073184665" target="_blank" rel="noopener noreferrer">WhatsApp</a>
         </div>
       </div>
-
+      <NewsLetter />
     </div>
-
-    <footer class="mt-16 text-center text-sm text-on-muted font-mono opacity-50">
-      &copy; {{ new Date().getFullYear() }} Justin Arinze.
-    </footer>
-  </section>
+    <div class="base">
+      <span>© {{ new Date().getFullYear() }} Justin Arinze</span>
+      <a href="#top">Back to top <ArrowUp :size="16" /></a>
+    </div>
+  </footer>
 </template>
+
+<style scoped>
+footer, .base { border-top: 1px solid var(--line); }
+.contact { display: grid; grid-template-columns: minmax(0,1fr) minmax(285px,30%); gap: 7%; padding-block: clamp(60px,7.8vw,114px); align-items: center; }
+.display { display: inline-flex; align-items: center; font-size: clamp(62px,8vw,130px); }
+.display svg { margin-left: .25em; width: .86em; height: .86em; transition: transform .4s var(--ease); stroke-width: 1.4; }
+.display:hover svg { transform: translate(7%,-7%); color: var(--accent); }
+.email { display: flex; align-items: center; gap: 7px; width: fit-content; position: relative; margin: 22px 0 32px; font-size: clamp(15px,1.5vw,25px); letter-spacing: -.024em; }
+.email span { position: absolute; top: 100%; right: 0; font-size: 13px; letter-spacing: 0; }
+.networks, .base { display: flex; align-items: center; color: var(--muted); }
+.networks { flex-wrap: wrap; gap: 14px 24px; font-size: 14px; }
+.base { justify-content: space-between; padding: 24px 0 32px; font: 12px var(--mono); }
+.base a { display: inline-flex; align-items: center; gap: 8px; padding-block: 8px; }
+.networks a:hover, .base a:hover { color: var(--ink); }
+@media(max-width: 800px) {
+  .contact { grid-template-columns: 1fr; gap: 48px; }
+  .base { font-size: 11px; }
+  .email { margin-top: 14px; }
+  .display { font-size: clamp(50px, 15vw, 90px); }
+}
+</style>

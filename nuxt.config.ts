@@ -14,8 +14,9 @@ export default defineNuxtConfig({
   },
   modules: ['@nuxtjs/tailwindcss', '@nuxt/image'],
   css: [
+    '@fontsource-variable/manrope',
+    '@fontsource/ibm-plex-mono/latin-400.css',
     '~/assets/css/global.css',
-    '~/assets/css/animate.css',
   ],
   ssr: true,
   app: {
@@ -23,35 +24,18 @@ export default defineNuxtConfig({
       script: [
         {
           innerHTML: `
-            (function() {
-              const userPref = localStorage.getItem('theme');
-              const systemPref = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-              const theme = userPref || systemPref;
-              if (theme === 'dark') {
-                document.documentElement.classList.add('dark');
-              } else {
-                document.documentElement.classList.remove('dark');
-              }
-            })()
+            try {
+              document.documentElement.classList.toggle('dark', localStorage.getItem('theme') !== 'light')
+            } catch { document.documentElement.classList.add('dark') }
           `,
           type: "text/javascript"
         }
       ],
-      link: [
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@300;400;600&family=Space+Grotesk:wght@300;400;700&family=Playfair+Display:wght@400;700&display=swap',
-          crossorigin: 'anonymous',
-        }
-      ]
     },
     pageTransition: {
-      name: 'fold',
+      name: 'page',
       mode: 'out-in'
     },
-  },
-  build: {
-    transpile: ['gsap'],
   },
   image: {
     inject: true, // lets you use <NuxtImg> globally

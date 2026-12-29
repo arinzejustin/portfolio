@@ -1,137 +1,109 @@
-<script lang="ts">
-import { defineComponent } from "vue";
-import { Icon } from "@iconify/vue";
-import gsap from "gsap";
+<script setup lang="ts">
+import { ArrowUpRight, Menu, Moon, Sun, X } from '@lucide/vue'
 
-export default defineComponent({
-  components: {
-    Icon,
-  },
-
-  data() {
-    return {
-      isApple: false,
-      animate: false,
-    };
-  },
-
-  computed: {
-    messageLink(): string {
-      return this.isApple
-        ? "imessage:arinzejustinng@gmail.com"
-        : "sms:07073184665";
-    },
-  },
-
-  methods: {
-    animateGradient() {
-      if (this.animate) return;
-      gsap.to(".gradient-ring", {
-        duration: 2,
-        rotation: 360,
-        ease: "linear",
-        repeat: -1,
-      });
-    },
-  },
-
-  mounted() {
-    this.isApple =
-      /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  },
-});
+const { dark, toggleTheme } = useTheme()
+const route = useRoute()
+const menu = ref(false)
+const nav = ref<HTMLElement>()
+async function toggleMenu() {
+  menu.value = !menu.value
+  if (menu.value) {
+    await nextTick()
+    nav.value?.querySelector('a')?.focus({ preventScroll: true })
+  }
+}
+function handleBlur(event: FocusEvent) {
+  if (event.relatedTarget instanceof Node && !(event.currentTarget as HTMLElement).contains(event.relatedTarget))
+    menu.value = false
+}
+const toggle = ref<HTMLButtonElement>()
+const active = ref('Home')
+const links = [
+  { title: 'Home', href: '/' },
+  { title: 'Work', href: '/crafts' },
+  { title: 'About', href: '/#about' },
+  { title: 'Experience', href: '/#experience' }
+]
+function trackSection() {
+  if (route.path !== '/') {
+    active.value = 'Work'
+    return
+  }
+  const current = ['experience', 'about', 'work'].find((id) => {
+    const el = document.getElementById(id)
+    return el && el.getBoundingClientRect().top <= window.innerHeight * .4
+  })
+  active.value = current ? current[0].toUpperCase() + current.slice(1) : 'Home'
+}
+function closeMenu() {
+  if (menu.value) {
+    menu.value = false
+    toggle.value?.focus()
+  }
+}
+watch(() => route.fullPath, () => {
+  menu.value = false
+  trackSection()
+})
+onMounted(() => {
+  trackSection()
+  window.addEventListener('scroll', trackSection, { passive: true })
+})
+onBeforeUnmount(() => window.removeEventListener('scroll', trackSection))
 </script>
 
 <template>
-  <div
-    class="fixed w-full z-[100000] md:mx-auto md:w-auto top-6 md:top-10 md:left-1/2 md:-translate-x-1/2 flex items-center justify-between py-2.5 px-3 md:px-6 rounded-full border border-app glass lg:glass-lg"
-  >
-    <!-- Left: Icons -->
-    <div
-      class="flex justify-evenly w-full items-center gap-y-5 gap-x-3 md:gap-5 text-black dark:text-white"
-    >
-      <!-- Home -->
-      <NuxtLink
-        to="/"
-        role="button"
-        class="rounded-full p-2.5 hover-bg hover:mx-0.5 hover:md:mx-2 transition-all duration-300 ease-in-out border-app border-r"
-      >
-        <Icon
-          icon="solar:home-2-linear"
-          class="text-on-light dark:text-on-dark w-4 h-4 md:w-6 md:h-6"
-        />
+  <header class="mast" @keydown.esc="closeMenu" @focusout="handleBlur">
+    <div class="wrap mast-inner">
+      <NuxtLink class="brand" to="/" aria-label="Justin Arinze home" @click="menu = false">
+        <svg width="60" height="38" viewBox="0 0 66 38" aria-hidden="true" fill="currentColor">
+          <path d="M20 3h9l-8 21q-4 11-14 11H0l3-8h4q4 0 6-5Z"/>
+          <path fill-rule="evenodd" d="M17 35 38 3h10l4 32h-9l-.5-6.1H31L27 35Zm18.3-13H42l-.8-9.3Z"/>
+          <circle cx="60.5" cy="31" r="4.5" fill="var(--accent)"/>
+        </svg>
       </NuxtLink>
-
-      <div class="border-r border-app h-10"></div>
-
-      <!-- Social Media Icons -->
-      <a
-        role="button"
-        href="https://github.com/arinzejustin"
-        target="_blank"
-        class="rounded-full p-2.5 hover-bg hover:mx-0.5 hover:md:mx-2 transition-all duration-300 ease-in-out border-app border-l"
-      >
-        <Icon
-          icon="iconoir:github"
-          class="text-on-light dark:text-on-dark w-4 h-4 md:w-6 md:h-6"
-        />
-      </a>
-      <a
-        role="button"
-        href="https://x.com/justin_axo"
-        target="_blank"
-        class="rounded-full p-2.5 hover-bg hover:mx-0.5 hover:md:mx-2 transition-all duration-300 ease-in-out border-app border-r"
-      >
-        <Icon
-          icon="pajamas:twitter"
-          class="text-on-light dark:text-on-dark w-4 h-4 md:w-6 md:h-6"
-        />
-      </a>
-      <a
-        role="button"
-        :href="messageLink"
-        target="_blank"
-        class="rounded-full p-2.5 hover-bg hover:mx-0.5 hover:md:mx-2 transition-all duration-300 ease-in-out border-l border-app"
-      >
-        <Icon
-          icon="streamline-logos:imessage-logo"
-          class="text-on-light dark:text-on-dark w-4 h-4 md:w-6 md:h-6"
-        />
-      </a>
-      <a
-        role="button"
-        href="/pdf/resume.pdf"
-        target="_blank"
-        class="rounded-full p-2.5 hover-bg hover:mx-0.5 hover:md:mx-2 transition-all duration-300 ease-in-out border-r border-app mr-4"
-      >
-        <Icon
-          icon="duo-icons:file"
-          class="text-on-light dark:text-on-dark w-4 h-4 md:w-6 md:h-6"
-        />
-      </a>
+      <nav ref="nav" aria-label="Main" id="primary-links" :class="{ expanded: menu }">
+        <NuxtLink v-for="link in links" :key="link.href" :to="link.href"
+          :class="{ current: active === link.title }" @click="menu = false">
+          {{ link.title }}
+        </NuxtLink>
+      </nav>
+      <div class="mast-actions">
+        <button type="button" class="icon-button" :aria-label="dark ? 'Switch to light theme' : 'Switch to dark theme'" @click="toggleTheme">
+          <Sun v-if="dark" :size="20" /><Moon v-else :size="20" />
+        </button>
+        <a class="pill outline-pill" href="#hireme" @click="menu = false">Let’s talk <ArrowUpRight :size="17" /></a>
+        <button ref="toggle" class="menu-button icon-button" aria-controls="primary-links" :aria-expanded="menu"
+          :aria-label="menu ? 'Close navigation' : 'Open navigation'" @click="toggleMenu">
+          <X v-if="menu" /><Menu v-else />
+        </button>
+      </div>
     </div>
-
-    <!-- Right: Actions -->
-    <div class="flex items-center gap-3 border-solid border-app border-l pl-4">
-      <a
-        @mouseenter="animateGradient, (animate = true)"
-        @mouseleave="animate = false"
-        role="button"
-        href="/#hireme"
-        class="relative inline-flex items-center justify-center px-3 md:px-4 py-1.5 md:py-2.5 rounded-full text-sm font-medium overflow-hidden group bg-surface-dark dark:bg-surface-light text-on-light dark:text-on-dark hover:bg-transparent dark:hover:bg-transparent"
-      >
-        <!-- Animated gradient border -->
-        <span class="gradient-ring pointer-events-none"></span>
-
-        <!-- Button text -->
-        <span
-          class="relative z-10 text-on-dark dark:text-on-light group-hover:text-teal-400 transition-colors duration-300"
-        >
-          Work?
-        </span>
-      </a>
-    </div>
-  </div>
+    <button v-if="menu" class="menu-shade" aria-label="Dismiss navigation" tabindex="-1" @click="closeMenu" />
+  </header>
 </template>
-  
+
+<style scoped>
+.mast { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(18px); }
+.mast-inner, nav, .mast-actions { display: flex; align-items: center; }
+.mast-inner { justify-content: space-between; height: var(--header); }
+.brand { display: grid; place-items: center; height: 46px; }
+.brand svg { width: 54px; }
+nav { position: absolute; left: 50%; transform: translateX(-50%); gap: clamp(28px, 3.1vw, 52px); }
+nav a { position: relative; color: var(--muted); font-weight: 550; font-size: 14px; padding-block: 12px; transition: color .2s; }
+nav a:hover, nav .current { color: var(--ink); }
+.current::before { content: ''; position: absolute; top: calc(50% - 2px); left: -12px; width: 5px; height: 5px; background: var(--accent); border-radius: 50%; }
+.mast-actions { gap: 18px; }
+.mast-actions .pill { min-height: 43px; padding: 0 19px; font-size: 14px; gap: 12px; }
+.menu-button, .menu-shade { display: none; }
+@media(max-width: 820px) {
+  .brand svg { width: 46px; }
+  .mast-actions { gap: 7px; }
+  .mast-actions .pill { padding-inline: 15px; min-height: 39px; font-size: 13px; gap: 8px; }
+  .menu-button { display: grid; margin-right: -9px; }
+  nav { display: none; }
+  nav.expanded { display: flex; flex-direction: column; align-items: stretch; gap: 0; position: absolute; top: 100%; width: 100%; padding: 10px var(--gutter) 24px; background: var(--bg); animation: enter .28s var(--ease); }
+  nav a { border-top: 1px solid var(--line); font-size: 23px; padding-block: 16px; }
+  .menu-shade { display: block; position: absolute; top: 100%; width: 100%; height: 100dvh; background: rgb(0 0 0 / .52); z-index: -1; }
+}
+</style>

@@ -1,13 +1,10 @@
 <template>
-  <div class="relative min-h-screen flex flex-col">
-    <ClientOnly>
-      <Header />
-    </ClientOnly>
-    <div class="flex-[1] mt-10">
+  <div id="top">
+    <a class="skip" href="#content">Skip to content</a>
+    <Header />
+    <main id="content" tabindex="-1">
       <slot />
-    </div>
-    <ClientOnly>
-      <Footer />
-    </ClientOnly>
+    </main>
+    <Footer />
   </div>
 </template>
