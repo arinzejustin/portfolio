@@ -26,6 +26,33 @@
     "client": "Post Primary Schools Management Board, Enugu State, Nigeria"
   },
   {
+    "title": "FlyOwl",
+    "subtitle": "Digital Services Marketplace for Nigeria",
+    "description": "FlyOwl lets Nigerian creators and businesses rent virtual numbers, receive SMS messages and order social media services. Customers can fund their wallet in naira, track orders and open support tickets from the same dashboard.",
+    "image": "/image/flyowl.jpg",
+    "link": "/craft/flyowl",
+    "techstack": [
+      "Nuxt 4",
+      "TypeScript",
+      "Hono",
+      "MySQL",
+      "Vue 3",
+      "Pinia",
+      "Tailwind CSS",
+      "Node.js"
+    ],
+    "date": "2026",
+    "features": [
+      "Virtual number rentals with an SMS inbox",
+      "Social media growth and verification requests",
+      "Naira wallet with transaction history",
+      "Searchable library of digital downloads",
+      "Order tracking and support tickets"
+    ],
+    "liveUrl": "https://flyowl.store",
+    "client": "FlyOwl Technologies Ltd."
+  },
+  {
     "title": "CodeAura",
     "subtitle": "Premium Code-to-Image Tool",
     "description": "A premium code-to-image tool that transforms code snippets into stunning, shareable screenshots. It features 40+ beautiful themes, custom backgrounds, glassmorphism UI, smart history with cloud sync, and the ability to generate unique shareable links for your code snapshots.",
